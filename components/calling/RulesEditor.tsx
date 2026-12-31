@@ -12,8 +12,8 @@ type Transfer = { name: string; phone: string };
 function Row({ label, children, errors = [] }: { label: string; children: ReactNode; errors?: (string | null)[] }) {
   return (
     <div className="grid gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-[190px_1fr]" role="group" aria-label={label}>
-      <span className="text-sm font-medium text-gray-900 sm:pt-1.5">{label}</span>
-      <div className="min-w-0 text-sm text-gray-700">
+      <span className="text-sm font-medium text-slate-900 sm:pt-1.5">{label}</span>
+      <div className="min-w-0 text-sm text-slate-700">
         {children}
         {errors.filter(Boolean).map((e) => <FieldError key={e}>{e}</FieldError>)}
       </div>
@@ -21,7 +21,7 @@ function Row({ label, children, errors = [] }: { label: string; children: ReactN
   );
 }
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <Card><h2 className="border-b border-gray-100 px-5 py-3 text-sm font-semibold text-gray-900">{title}</h2><div className="divide-y divide-gray-100">{children}</div></Card>
+  <Card><h2 className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-900">{title}</h2><div className="divide-y divide-slate-100">{children}</div></Card>
 );
 
 export default function RulesEditor({ rules, startsOn, transfer, onRules, onStart, onTransfer, errorAt }: {
@@ -47,7 +47,7 @@ export default function RulesEditor({ rules, startsOn, transfer, onRules, onStar
           <div className="flex flex-wrap gap-1.5">
             {DAYS.map(([d, l]) => {
               const on = rules.days.includes(d);
-              return <button key={d} type="button" aria-pressed={on} onClick={() => onRules({ days: on ? rules.days.filter((x) => x !== d) : [...rules.days, d] })} className={`w-12 border py-1.5 text-sm font-medium transition ${on ? 'border-[#009ef7] bg-sky-50 text-[#0086d0]' : 'border-gray-200 bg-white text-gray-400 hover:border-gray-400'}`}>{l}</button>;
+              return <button key={d} type="button" aria-pressed={on} onClick={() => onRules({ days: on ? rules.days.filter((x) => x !== d) : [...rules.days, d] })} className={`w-12 rounded-lg border py-1.5 text-sm font-medium transition ${on ? 'border-[#009ef7] bg-sky-50 text-[#0086d0]' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-400'}`}>{l}</button>;
             })}
           </div>
         </Row>
@@ -58,10 +58,11 @@ export default function RulesEditor({ rules, startsOn, transfer, onRules, onStar
               const which = i ? 'Second time' : 'First time';
               return (
                 <div key={i} className={line}>
-                  <input type="time" min="09:00" max="20:00" className={pickClass} aria-label={`${which} from`} value={a} onChange={(e) => setTime(i, 0, e.target.value)} />to
+                  <input type="time" min="09:00" max="20:00" className={pickClass} aria-label={`${which} from`} value={a} onChange={(e) => setTime(i, 0, e.target.value)} />
+                  <span className="text-slate-500">to</span>
                   <input type="time" min="09:00" max="20:00" className={pickClass} aria-label={`${which} until`} value={b} onChange={(e) => setTime(i, 1, e.target.value)} />
                   {i ? <button type="button" className={link} onClick={() => onRules({ hours: spans.slice(0, 1) })}>Remove</button>
-                    : spans.length < 2 ? <button type="button" className={link} onClick={() => onRules({ hours: [...spans, '16:00-19:00'] })}>Add a second time</button> : <span className="text-gray-500">Between 9 am and 8 pm</span>}
+                    : spans.length < 2 ? <button type="button" className={link} onClick={() => onRules({ hours: [...spans, '16:00-19:00'] })}>Add a second time</button> : <span className="text-slate-500">Between 9 am and 8 pm</span>}
                 </div>
               );
             })}
@@ -87,13 +88,13 @@ export default function RulesEditor({ rules, startsOn, transfer, onRules, onStar
           <div className="space-y-2">
             {transfer.slice(0, people).map((t, i) => (
               <div key={i} className={line}>
-                <input className={`${pickClass} w-48`} placeholder="Name" aria-label={`Team member ${i + 1}`} value={t.name} onChange={(e) => onTransfer(transfer.map((x, n) => (n === i ? { ...x, name: e.target.value } : x)))} />
-                <input className={`${pickClass} w-48`} placeholder="Phone number" inputMode="tel" aria-label={`Phone of team member ${i + 1}`} value={t.phone} onChange={(e) => onTransfer(transfer.map((x, n) => (n === i ? { ...x, phone: e.target.value } : x)))} />
+                <input className={`${pickClass} w-full sm:w-48`} placeholder="Name" aria-label={`Team member ${i + 1}`} value={t.name} onChange={(e) => onTransfer(transfer.map((x, n) => (n === i ? { ...x, name: e.target.value } : x)))} />
+                <input className={`${pickClass} w-full sm:w-48`} placeholder="Phone number" inputMode="tel" aria-label={`Phone of team member ${i + 1}`} value={t.phone} onChange={(e) => onTransfer(transfer.map((x, n) => (n === i ? { ...x, phone: e.target.value } : x)))} />
                 {people > 1 ? <button type="button" className={link} onClick={() => { onTransfer([...transfer.filter((_, n) => n !== i), { name: '', phone: '' }]); setPeople(people - 1); }}>Remove</button> : null}
               </div>
             ))}
             {people < transfer.length ? <button type="button" className={link} onClick={() => setPeople(people + 1)}>Add another</button> : null}
-            {transfer.some((t) => t.phone) ? null : <p className="text-gray-500">Left empty, Keya makes a to-do for the team</p>}
+            {transfer.some((t) => t.phone) ? null : <p className="text-slate-500">Left empty, Keya makes a to-do for the team</p>}
           </div>
         </Row>
       </Section>

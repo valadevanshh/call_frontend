@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { useProjectModulePermission } from '@/hooks/useProjectModulePermission';
 import { callingApi, rupees, type Agent, type CampaignPage, type CallRules } from '@/lib/callingApi';
-import { callingTimes, CallingPage, Card, dayWords, Field, FieldError, fieldError, inputClass, MainButton, Note, Problem } from './bits';
+import { callingTimes, CallingPage, Card, dayWords, Field, FieldError, fieldError, hindiLang, inputClass, MainButton, Note, Problem } from './bits';
 import FieldsEditor from './FieldsEditor';
 import PeopleStep, { type Pick } from './PeopleStep';
 import RulesEditor from './RulesEditor';
@@ -25,19 +25,19 @@ const blanksIn = (prompt: string) => [...new Set(prompt.split('\n').flatMap((lin
 /** Same look as the email wizard's step bar, with calling's own four steps. */
 function StepBar({ step, ready, onGo }: { step: number; ready: boolean[]; onGo: (n: number) => void }) {
   return (
-    <nav aria-label="Campaign steps" className="border border-slate-200 bg-white p-1.5 shadow-sm">
+    <nav aria-label="Campaign steps" className="rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
       <ol className="grid grid-cols-4 gap-1">
         {STEPS.map((label, i) => {
           const n = i + 1;
           const now = n === step;
-          // A tick means the step is complete, not only that someone passed it.
-          const done = !now && ready[i];
+          // A tick means an earlier step is complete. Later steps stay numbered until the person reaches them.
+          const done = n < step && ready[i];
           return (
             <li key={label} className="min-w-0">
               <button type="button" aria-current={now ? 'step' : undefined} aria-label={`Step ${n}: ${label}`} onClick={() => onGo(n)}
-                className={`flex w-full min-w-0 items-center justify-center gap-2 px-2 py-2.5 text-sm font-semibold transition sm:justify-start ${now ? 'bg-blue-600 text-white' : done ? 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100' : 'bg-slate-50 text-slate-500 hover:bg-slate-100'}`}>
-                <span className={`flex h-6 w-6 shrink-0 items-center justify-center text-xs font-bold ${now ? 'bg-white/20' : done ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}`}>{done ? '✓' : n}</span>
-                <span className="hidden truncate md:block">{label}</span>
+                className={`flex w-full min-w-0 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-semibold transition sm:justify-start ${now ? 'bg-[#009ef7] text-white' : done ? 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100' : 'bg-slate-50 text-slate-500 hover:bg-slate-100'}`}>
+                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${now ? 'bg-white/20' : done ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}`}>{done ? '✓' : n}</span>
+                <span className="hidden min-w-0 text-left text-xs leading-tight sm:block sm:text-sm">{label}</span>
               </button>
             </li>
           );
@@ -131,22 +131,25 @@ export default function CampaignWizard({ slug, page, agents, onClose }: { slug: 
       <Problem of={[save, people, submit, remove]} />
       {leftOut.length ? <Note tone="amber">Left out: {leftOut.map((p) => `${p.name || 'No name'} (${({ no_number: 'no phone number', wrong_number: 'wrong number', same_number: `same number as ${p.note}`, asked_not: 'asked not to be called' } as Record<string, string>)[p.state] ?? 'cannot be called'})`).join(', ')}</Note> : null}
       {c.status_note ? <Note tone="amber">Sent back by the super admin: {c.status_note}</Note> : null}
-      <StepBar step={step} ready={ready} onGo={go} />
+      <div>
+        <StepBar step={step} ready={ready} onGo={go} />
+        <p className="mt-2 text-sm font-medium text-slate-700 sm:hidden">Step {step} of 4 · {STEPS[step - 1]}</p>
+      </div>
 
       {step === 1 ? (
         <div className="space-y-4">
           <Card className="grid gap-4 p-4 md:grid-cols-2">
             <Field label="Campaign name" error={at('name')}><input className={inputClass} value={form.name} maxLength={120} autoFocus onFocus={(e) => e.target.value === 'New campaign' && e.target.select()} onChange={(e) => set({ name: e.target.value })} /></Field>
-            <Field label="Event name, as Keya says it" hint="At most 4 words" error={at('spoken_name')}><input className={inputClass} value={form.spoken_name} placeholder="For example: Onco Update" onChange={(e) => set({ spoken_name: e.target.value })} /></Field>
+            <Field label="Event name, as Keya says it" hint="At most 4 words" error={at('spoken_name')}><input lang={hindiLang(form.spoken_name)} className={inputClass} value={form.spoken_name} placeholder="For example: Onco Update" onChange={(e) => set({ spoken_name: e.target.value })} /></Field>
           </Card>
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="p-4">
               <Field label="Prompt" error={at('prompt') ?? (stopped && blanks.length ? `Fill in what is in [square brackets]: ${blanks.join(', ')}` : null)}>
-                <textarea className={`${inputClass} min-h-[320px] leading-relaxed`} value={form.prompt} maxLength={12000} onChange={(e) => set({ prompt: e.target.value })} />
+                <textarea lang={hindiLang(form.prompt)} className={`${inputClass} min-h-[160px] leading-relaxed sm:min-h-[320px]`} value={form.prompt} maxLength={12000} onChange={(e) => set({ prompt: e.target.value })} />
               </Field>
             </Card>
             <Card>
-              <div className="border-b border-gray-100 p-4"><h2 className="text-sm font-semibold text-gray-900">Questions</h2></div>
+              <div className="border-b border-slate-100 p-4"><h2 className="text-sm font-semibold text-slate-900">Questions</h2></div>
               <FieldsEditor fields={form.fields} onChange={(fields) => set({ fields })} errorAt={at} />
             </Card>
           </div>
@@ -158,16 +161,16 @@ export default function CampaignWizard({ slug, page, agents, onClose }: { slug: 
       {step === 3 ? (
         <div className="space-y-4">
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-gray-900">How should Keya sound?</h2>
+            <h2 className="mb-2 text-sm font-semibold text-slate-900">How should Keya sound?</h2>
             <div className="grid gap-3 md:grid-cols-3" role="radiogroup" aria-label="How should Keya sound?">
               {agents.map((a) => {
                 const on = form.agent_id === a.id;
                 return (
-                  <div key={a.id} className={`relative border bg-white shadow-sm transition ${on ? 'border-[#009ef7] ring-1 ring-[#009ef7]' : 'border-gray-200 hover:border-gray-400'}`}>
+                  <div key={a.id} className={`relative rounded-xl border bg-white shadow-sm transition ${on ? 'border-[#009ef7] ring-1 ring-[#009ef7]' : 'border-slate-200 hover:border-slate-400'}`}>
                     <button type="button" role="radio" aria-checked={on} onClick={() => set({ agent_id: a.id })} className="block h-full w-full p-4 pr-14 text-left">
-                      <span className="flex items-center gap-2 text-sm font-semibold text-gray-900"><span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${on ? 'border-[#009ef7]' : 'border-gray-300'}`} aria-hidden>{on ? <span className="h-2 w-2 rounded-full bg-[#009ef7]" /> : null}</span>{a.label}</span>
-                      <span className="mt-1.5 block text-xs text-gray-600">{a.personality}</span>
-                      {a.best_for ? <span className="block text-xs text-gray-500">Best for: {a.best_for}</span> : null}
+                      <span className="flex items-center gap-2 text-sm font-semibold text-slate-900"><span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${on ? 'border-[#009ef7]' : 'border-slate-300'}`} aria-hidden>{on ? <span className="h-2 w-2 rounded-full bg-[#009ef7]" /> : null}</span>{a.label}</span>
+                      <span className="mt-1.5 block text-xs text-slate-600">{a.personality}</span>
+                      {a.best_for ? <span className="block text-xs text-slate-500">Best for: {a.best_for}</span> : null}
                     </button>
                     <SampleButton agent={a} slug={slug} className="absolute right-3 top-3" />
                   </div>
@@ -184,22 +187,22 @@ export default function CampaignWizard({ slug, page, agents, onClose }: { slug: 
       {step === 4 ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card className="p-4">
-            <h2 className="mb-3 text-sm font-semibold text-gray-900">Your campaign</h2>
-            <dl className="grid grid-cols-[110px_1fr] gap-y-2 text-sm">
-              <dt className="text-gray-500">Event</dt><dd>{c.spoken_name || '–'}</dd>
-              <dt className="text-gray-500">People</dt><dd className="tabular-nums">{c.people}</dd>
-              <dt className="text-gray-500">Questions</dt><dd>{c.fields.map((f) => f.label).join(', ') || '–'}</dd>
-              <dt className="text-gray-500">Agent</dt><dd>{c.agent_label ?? '–'}</dd>
-              <dt className="text-gray-500">Calls</dt><dd>{callingTimes(c.rules.hours)}, {dayWords(c.rules.days)}{c.starts_on ? `, from ${new Date(c.starts_on).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}</dd>
-              {c.transfer.length ? <><dt className="text-gray-500">Connects to</dt><dd>{c.transfer.map((t) => t.name || t.phone).join(', ')}</dd></> : null}
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Your campaign</h2>
+            <dl className="grid grid-cols-1 gap-y-2 text-sm sm:grid-cols-[110px_1fr]">
+              <dt className="text-slate-500">Event</dt><dd lang={hindiLang(c.spoken_name)} className="break-words">{c.spoken_name || '–'}</dd>
+              <dt className="text-slate-500">People</dt><dd className="tabular-nums">{c.people}</dd>
+              <dt className="text-slate-500">Questions</dt><dd className="break-words">{c.fields.length ? c.fields.map((f, i) => <span key={f.key ?? f.label}>{i ? ', ' : ''}<span lang={hindiLang(f.label)}>{f.label}</span></span>) : '–'}</dd>
+              <dt className="text-slate-500">Agent</dt><dd>{c.agent_label ?? '–'}</dd>
+              <dt className="text-slate-500">Calls</dt><dd className="break-words">{callingTimes(c.rules.hours)}, {dayWords(c.rules.days)}{c.starts_on ? `, from ${new Date(c.starts_on).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}</dd>
+              {c.transfer.some((t) => t.name || t.phone) ? <><dt className="text-slate-500">Connects to</dt><dd className="break-words">{c.transfer.filter((t) => t.name || t.phone).map((t) => t.name || t.phone).join(', ')}</dd></> : null}
             </dl>
           </Card>
           <Card className="space-y-4 p-4">
-            <h2 className="text-sm font-semibold text-gray-900">Cost</h2>
-            <dl className="grid grid-cols-[110px_1fr] gap-y-2 text-sm">
-              <dt className="text-gray-500">Likely</dt><dd className="font-semibold tabular-nums text-gray-900">{rupees(c.needed_paise)}</dd>
-              <dt className="text-gray-500">At most, about</dt><dd className="tabular-nums">{rupees(c.at_most_paise)}</dd>
-              <dt className="text-gray-500">Project wallet</dt><dd className="tabular-nums">{budget == null ? 'No wallet yet' : rupees(budget)}</dd>
+            <h2 className="text-sm font-semibold text-slate-900">Cost</h2>
+            <dl className="grid grid-cols-1 gap-y-2 text-sm sm:grid-cols-[110px_1fr]">
+              <dt className="text-slate-500">Likely</dt><dd className="font-semibold tabular-nums text-slate-900">{rupees(c.needed_paise)}</dd>
+              <dt className="text-slate-500">At most, about</dt><dd className="tabular-nums">{rupees(c.at_most_paise)}</dd>
+              <dt className="text-slate-500">Project wallet</dt><dd className="tabular-nums">{budget == null ? 'No wallet yet' : rupees(budget)}</dd>
             </dl>
             <div className="mt-3">{!c.people ? null : budget == null ? <Note tone="amber">A super admin has to create this project&apos;s calling wallet first.</Note> : budget < c.needed_paise ? <Note tone="amber">The wallet will not cover everyone. Ask a super admin to add about {rupees(c.needed_paise - budget)}.</Note> : <Note tone="green">The wallet covers this campaign.</Note>}</div>
             {page.missing.length ? <Note tone="amber"><span className="font-medium">Still missing:</span><ul className="list-disc pl-5">{page.missing.map((m) => <li key={m}><button type="button" className="text-left underline" onClick={() => go(STEP_OF.find(([start]) => m.startsWith(start))?.[1] ?? 1)}>{m}</button></li>)}</ul></Note> : null}
@@ -212,9 +215,11 @@ export default function CampaignWizard({ slug, page, agents, onClose }: { slug: 
         </div>
       ) : null}
 
-      {/* On the left: the floating notes button covers the bottom right corner. */}
-      <div className="flex gap-2">
-        <button type="button" className="btn-secondary" disabled={step === 1 || busy} onClick={() => go(step - 1)}>Back</button>
+      {/* Spacer so the last fields can scroll clear of the sticky Back / Next bar. */}
+      <div className="h-16 shrink-0 sm:h-4" aria-hidden />
+      {/* Sticky so Back / Next stay reachable on long steps. */}
+      <div className="sticky bottom-0 z-10 -mx-4 mt-auto flex justify-end gap-2 border-t border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        {step > 1 ? <button type="button" className="btn-secondary" disabled={busy} onClick={() => go(step - 1)}>Back</button> : null}
         {step < 4 ? <MainButton disabled={busy} onClick={() => go(step + 1)}>{busy ? 'Saving…' : step === 2 && pick?.changed && pick.total ? `Save ${pick.total} ${pick.total === 1 ? 'person' : 'people'} and continue` : `Next: ${STEPS[step]}`}</MainButton> : null}
       </div>
       <ConfirmDialog open={asking} onClose={() => setAsking(false)} onConfirm={() => remove.mutate()} title="Delete this draft?" message="The campaign and its list of people are removed. Nobody has been called." confirmLabel="Delete draft" />

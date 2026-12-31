@@ -57,7 +57,7 @@ export default function SampleButton({ agent, slug, className = '' }: { agent: A
   return (
     <button type="button" title={label} aria-label={label} disabled={making}
       onClick={(e) => { e.stopPropagation(); if (mine && now.phase !== 'failed') stopSample(); else void play(agent.id, `${agent.id}:${agent.version}`, () => callingApi.sample(agent, slug)); }}
-      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center border transition disabled:cursor-default disabled:opacity-60 ${mine && now.phase === 'playing' ? 'border-[#009ef7] bg-[#009ef7] text-white' : mine && now.phase === 'failed' ? 'border-red-300 text-red-600' : 'border-gray-200 bg-white text-[#0086d0] hover:border-[#009ef7] hover:bg-sky-50'} ${className}`}>
+      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition disabled:cursor-default disabled:opacity-60 ${mine && now.phase === 'playing' ? 'border-[#009ef7] bg-[#009ef7] text-white' : mine && now.phase === 'failed' ? 'border-red-300 text-red-600' : 'border-slate-200 bg-white text-[#0086d0] hover:border-[#009ef7] hover:bg-sky-50'} ${className}`}>
       <Icon className={`h-4 w-4 ${Icon === Loader2 ? 'animate-spin' : ''}`} aria-hidden />
     </button>
   );
@@ -72,7 +72,7 @@ export function VoiceButton({ id, name, ready, of }: { id: string; name: string;
   return (
     <button type="button" title={label} aria-label={label} disabled={!ready}
       onClick={() => { if (mine && now.phase !== 'failed') stopSample(); else void play(id, id, () => callingApi.voiceSample(of)); }}
-      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center border transition disabled:cursor-default disabled:opacity-40 ${mine && now.phase === 'playing' ? 'border-[#009ef7] bg-[#009ef7] text-white' : mine && now.phase === 'failed' ? 'border-red-200 text-red-600' : 'border-gray-200 bg-white text-gray-600 hover:border-[#009ef7] hover:text-[#009ef7]'}`}>
+      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition disabled:cursor-default disabled:opacity-40 ${mine && now.phase === 'playing' ? 'border-[#009ef7] bg-[#009ef7] text-white' : mine && now.phase === 'failed' ? 'border-red-200 text-red-600' : 'border-slate-200 bg-white text-slate-600 hover:border-[#009ef7] hover:text-[#009ef7]'}`}>
       <Icon className={`h-4 w-4 ${Icon === Loader2 ? 'animate-spin' : ''}`} aria-hidden />
     </button>
   );

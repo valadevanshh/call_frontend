@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, PhoneOff } from 'lucide-react';
 import { callingApi } from '@/lib/callingApi';
-import { Card, errorText, FieldError, MainButton } from './bits';
+import { Card, errorText, FieldError, hindiLang, MainButton } from './bits';
 import { stopListening } from './listening';
 import { stopSample } from './SampleButton';
 
@@ -115,19 +115,19 @@ export default function TestTalk({ slug, campaignId, blocked, onEnd }: { slug: s
     <Card className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-gray-900">Try it yourself</h2>
-          <p className="mt-0.5 text-sm text-gray-500">
+          <h2 className="text-sm font-semibold text-slate-900">Try it yourself</h2>
+          <p className="mt-0.5 text-sm text-slate-500">
             {phase === 'connecting' ? 'Connecting…' : phase === 'talking' ? `Answer as the doctor would. ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left` : phase === 'ending' ? 'Ending…' : blocked ?? 'Keya talks to you here, as she will on the phone. About ₹5 a minute from the wallet'}
           </p>
         </div>
         {phase === 'idle'
           ? <MainButton disabled={Boolean(blocked)} onClick={() => void start()}><Mic className="h-4 w-4" aria-hidden />{lines.length ? 'Talk again' : 'Talk to Keya'}</MainButton>
-          : <button type="button" className="inline-flex items-center gap-2 bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60" disabled={phase === 'ending'} onClick={() => (phase === 'connecting' ? finish() : end())}><PhoneOff className="h-4 w-4" aria-hidden />End</button>}
+          : <button type="button" className="btn-danger" disabled={phase === 'ending'} onClick={() => (phase === 'connecting' ? finish() : end())}><PhoneOff className="h-4 w-4" aria-hidden />End</button>}
       </div>
       <FieldError>{error}</FieldError>
       {lines.length ? (
-        <div ref={box} className="mt-4 max-h-[260px] space-y-2 overflow-y-auto border-t border-gray-100 pt-4 text-sm">
-          {lines.map((l, i) => <p key={i} className="grid grid-cols-[48px_1fr] gap-2"><span className={l.who === 'Keya' ? 'font-semibold text-[#0086d0]' : 'font-semibold text-gray-500'}>{l.who}</span><span className="text-gray-900">{l.text.trim()}</span></p>)}
+        <div ref={box} className="mt-4 max-h-[260px] space-y-2 overflow-y-auto border-t border-slate-100 pt-4 text-sm">
+          {lines.map((l, i) => <p key={i} className="grid grid-cols-[48px_1fr] gap-2"><span className={l.who === 'Keya' ? 'font-semibold text-[#0086d0]' : 'font-semibold text-slate-500'}>{l.who}</span><span lang={hindiLang(l.text)} className="leading-relaxed text-slate-900">{l.text.trim()}</span></p>)}
         </div>
       ) : null}
     </Card>

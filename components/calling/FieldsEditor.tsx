@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import type { CallField, FieldType } from '@/lib/callingApi';
-import { FieldError, inputClass, pickClass } from './bits';
+import { FieldError, hindiLang, inputClass, pickClass } from './bits';
 
 const TYPES: [FieldType, string][] = [
   ['text', 'Text'], ['yes_no', 'Yes or no'], ['one', 'Choose one'], ['many', 'Choose several'], ['date', 'Date'], ['time', 'Time'], ['number', 'Number'],
@@ -19,22 +19,23 @@ export default function FieldsEditor({ fields, onChange, errorAt }: {
     next.splice(i + by, 0, f!);
     onChange(next);
   };
-  const icon = 'inline-flex h-8 w-8 items-center justify-center text-gray-500 hover:bg-gray-100 disabled:opacity-30';
+  const icon = 'inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30';
   return (
-    <div className="divide-y divide-gray-100">
+    <div className="divide-y divide-slate-100">
+      {!fields.length ? <p className="px-4 py-6 text-sm text-slate-500">No questions yet. Add at least one compulsory question so Keya knows what to find out.</p> : null}
       {fields.map((f, i) => (
         // The index is the identity here: a new question has no key yet and its name changes while typing.
         <div key={i} className="space-y-2 p-3">
           <div className="flex items-center gap-2">
-            <span className="w-5 shrink-0 text-xs text-gray-500">{i + 1}.</span>
-            <input className={inputClass} value={f.label} placeholder="What should Keya find out?" aria-label={`Question ${i + 1}`} onChange={(e) => set(i, { label: e.target.value })} />
+            <span className="w-5 shrink-0 text-xs text-slate-500">{i + 1}.</span>
+            <input lang={hindiLang(f.label)} className={inputClass} value={f.label} placeholder="What should Keya find out?" aria-label={`Question ${i + 1}`} onChange={(e) => set(i, { label: e.target.value })} />
           </div>
           <div className="flex flex-wrap items-center gap-2 pl-7">
             <select className={pickClass} value={f.type} aria-label={`Kind of answer ${i + 1}`}
               onChange={(e) => set(i, { type: e.target.value as FieldType, options: ['one', 'many'].includes(e.target.value) ? f.options ?? [] : undefined })}>
               {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
-            <label className="flex items-center gap-1.5 text-xs text-gray-700">
+            <label className="flex items-center gap-1.5 text-xs text-slate-700">
               <input type="checkbox" checked={Boolean(f.required)} onChange={(e) => set(i, { required: e.target.checked })} /> Compulsory
             </label>
             <span className="ml-auto flex">

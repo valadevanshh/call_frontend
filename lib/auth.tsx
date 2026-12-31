@@ -42,23 +42,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') window.localStorage.setItem(SLUG_KEY, slug);
   }, []);
 
+  const applyUser = useCallback((me: AuthUser) => {
+    setUser(me);
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem(SLUG_KEY) || '' : '';
+    const valid = me.workspaces.find((w) => w.slug === saved)?.slug || me.workspaces[0]?.slug || '';
+    setActiveSlugState(valid);
+  }, []);
+
   const refresh = useCallback(async () => {
     try {
       const me = await apiFetchJson<AuthUser>('/api/me');
-      setUser(me);
-      const saved = typeof window !== 'undefined' ? window.localStorage.getItem(SLUG_KEY) || '' : '';
-      const valid = me.workspaces.find((w) => w.slug === saved)?.slug || me.workspaces[0]?.slug || '';
-      setActiveSlugState(valid);
+      applyUser(me);
     } catch {
       setUser(null);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [applyUser]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let cancelled = false;
+    void apiFetchJson<AuthUser>('/api/me')
+      .then((me) => {
+        if (!cancelled) applyUser(me);
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [applyUser]);
 
   const login = useCallback(async (email: string, password: string) => {
     const res = await apiFetchJson<{ access_token: string }>('/api/auth/login', {

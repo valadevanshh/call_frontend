@@ -7,6 +7,8 @@ import { callingApi } from '@/lib/callingApi';
 import CampaignsView from '@/components/calling/CampaignsView';
 import CampaignWizard from '@/components/calling/CampaignWizard';
 import CampaignDetail from '@/components/calling/CampaignDetail';
+import { EmptyWorkspace, PageMessage } from '@/components/PageState';
+import { LoadError } from '@/components/calling/bits';
 
 export default function CampaignsPage() {
   const { activeSlug } = useAuth();
@@ -25,12 +27,22 @@ export default function CampaignsPage() {
   });
 
   if (!activeSlug) {
-    return <p className="text-sm text-slate-600">Select or create a workspace to manage calling campaigns.</p>;
+    return <EmptyWorkspace action="manage calling campaigns" />;
   }
 
   if (openId) {
-    if (detail.isLoading || !detail.data) {
-      return <p className="text-sm text-slate-500">Loading campaign…</p>;
+    if (detail.isLoading) {
+      return <PageMessage>Loading campaign…</PageMessage>;
+    }
+    if (detail.error || !detail.data) {
+      return (
+        <div className="space-y-3 p-4 sm:p-6">
+          <LoadError error={detail.error ?? new Error('This campaign could not be loaded.')} onRetry={() => void detail.refetch()} />
+          <button type="button" className="btn-secondary" onClick={() => setOpenId(null)}>
+            Back to campaigns
+          </button>
+        </div>
+      );
     }
     if (detail.data.campaign.status === 'draft') {
       return (

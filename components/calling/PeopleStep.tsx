@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { SegmentedToggle } from '@/components/ui/SegmentedToggle';
-import { tableBodyClass, tableCellClass, tableEmptyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from '@/components/ui/tableStyles';
+import { desktopTableClass, mobileListInsetClass, tableBodyClass, tableCellClass, tableEmptyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from '@/components/ui/tableStyles';
 import { callingApi, type ListPerson } from '@/lib/callingApi';
-import { Card, errorText, FieldError, Pill, pickClass } from './bits';
+import { Card, errorText, FieldError, hindiLang, LoadError, Pill, pickClass } from './bits';
 import { downloadSample, FILE_TYPES, readPeopleFile } from './peopleFile';
 import { useSend } from './useSend';
 
@@ -51,7 +51,7 @@ export default function PeopleStep({ slug, campaignId, onPick }: { slug: string;
   const change = (go: () => void) => { setChanged(true); go(); };
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
-  const { data, isLoading, error } = useQuery({ queryKey: ['calling', slug, 'people-options'], queryFn: () => callingApi.peopleOptions(slug) });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['calling', slug, 'people-options'], queryFn: () => callingApi.peopleOptions(slug) });
 
   const saved = useQuery({ queryKey: ['calling', slug, 'chosen', campaignId], queryFn: () => callingApi.chosen(slug, campaignId), staleTime: 0, gcTime: 0 });
   const people = useMemo(() => data?.people ?? [], [data]);
@@ -107,39 +107,64 @@ export default function PeopleStep({ slug, campaignId, onPick }: { slug: string;
     });
   }, [data, people, chosen, file, changed, onPick]);
 
-  const doctors = false;
   const columns: [string, string][] = from === 'file'
     ? [['Name', '28%'], ['Also in the file', '38%'], ['Phone', '28%']]
     : [['Name', '26%'], ['Role / Tag', '16%'], ['City', '12%'], ['Status', '13%'], ['Phone', '27%']];
   const about = (p: ListPerson) => Object.values(p.details ?? {}).join(', ');
   const table = (list: ListPerson[], isOn: (p: ListPerson, i: number) => boolean, toggle: (p: ListPerson, i: number) => void, empty: string, all: { can: boolean; on: boolean; some: boolean; toggle: () => void }) => (
-    <div className="max-h-[420px] overflow-auto">
-      <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
-        <thead className="sticky top-0 z-[1]"><tr className={`${tableHeadRowClass} bg-gray-50`}>
-          <th style={{ width: '6%' }} className={tableHeadClass}><input type="checkbox" aria-label="Select everyone shown" className="align-middle" disabled={!all.can} checked={all.on} ref={(el) => { if (el) el.indeterminate = !all.on && all.some; }} onChange={all.toggle} /></th>
-          {columns.map(([h, w]) => <th key={h} style={{ width: w }} className={tableHeadClass}>{h}</th>)}
-        </tr></thead>
-        <tbody className={tableBodyClass}>
-          {list.map((p, i) => {
-            const [text, tone] = why(p);
-            return (
-              <tr key={p.source_id ?? i} className={canTick(p) ? `${tableRowClass} cursor-pointer hover:bg-gray-50` : tableRowClass} onClick={() => canTick(p) && toggle(p, i)}>
-                <td className={tableCellClass}><input type="checkbox" checked={isOn(p, i)} disabled={!canTick(p)} aria-label={`Call ${p.name}`} onClick={(e) => e.stopPropagation()} onChange={() => toggle(p, i)} /></td>
-                <td className={tableCellClass} title={p.name}><span className="block truncate text-sm font-medium text-gray-900">{p.name || 'No name'}</span>{p.company || (doctors && p.role) ? <span className="text-gray-500">{p.company || p.role}</span> : null}</td>
-                {from === 'file' ? <td className={tableCellClass} title={about(p)}>{about(p) || '–'}</td> : <>
-                  <td className={tableCellClass} title={(doctors ? p.speciality : p.role) ?? ''}>{(doctors ? p.speciality : p.role) || '–'}</td>
-                  <td className={tableCellClass}>{p.city || '–'}</td>
-                  <td className={tableCellClass}>{statusWords(p.status) || '–'}</td>
-                </>}
-                <td className={tableCellClass} title={text}>{tone !== 'gray' ? <Pill tone={tone}>{text}</Pill>
-                  : p.phones.map((n, k) => <span key={n} className={`block truncate tabular-nums ${k ? 'text-gray-500' : ''}`}>{k ? `then ${n}` : n}</span>)}</td>
-              </tr>
-            );
-          })}
-          {!list.length ? <tr><td colSpan={columns.length + 1} className={tableEmptyClass}>{empty}</td></tr> : null}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className={mobileListInsetClass}>
+        <label className="flex items-center gap-3 px-4 py-3 text-sm text-slate-700">
+          <input type="checkbox" aria-label="Select everyone shown" className="h-4 w-4 accent-[#009ef7]" disabled={!all.can} checked={all.on} ref={(el) => { if (el) el.indeterminate = !all.on && all.some; }} onChange={all.toggle} />
+          Select everyone shown
+        </label>
+        {list.map((p, i) => {
+          const [text, tone] = why(p);
+          const tickable = canTick(p);
+          return (
+            <label key={p.source_id ?? i} className={`flex items-start gap-3 px-4 py-3.5 ${tickable ? 'cursor-pointer hover:bg-sky-50/60' : 'opacity-80'}`}>
+              <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#009ef7]" checked={isOn(p, i)} disabled={!tickable} aria-label={`Call ${p.name}`} onChange={() => toggle(p, i)} />
+              <span className="min-w-0 flex-1">
+                <span lang={hindiLang(p.name)} className="block truncate text-sm font-medium text-slate-900">{p.name || 'No name'}</span>
+                {p.company ? <span lang={hindiLang(p.company)} className="block truncate text-sm text-slate-500">{p.company}</span> : null}
+                {from === 'file' ? <span className="mt-1 block text-sm text-slate-600">{about(p) || 'No extra details'}</span> : (
+                  <span className="mt-1 block text-xs text-slate-500">{[p.role, p.city, statusWords(p.status)].filter(Boolean).join(' · ') || 'No role or city'}</span>
+                )}
+                <span className="mt-1 block text-sm">{tone !== 'gray' ? <Pill tone={tone}>{text}</Pill> : p.phones.map((n, k) => <span key={n} className={`block tabular-nums ${k ? 'text-slate-500' : 'text-slate-700'}`}>{k ? `then ${n}` : n}</span>)}</span>
+              </span>
+            </label>
+          );
+        })}
+        {!list.length ? <p className={tableEmptyClass}>{empty}</p> : null}
+      </div>
+      <div className={`${desktopTableClass} max-h-[420px] overflow-auto`}>
+        <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
+          <thead className="sticky top-0 z-[1]"><tr className={`${tableHeadRowClass} bg-slate-50`}>
+            <th style={{ width: '6%' }} className={tableHeadClass}><input type="checkbox" aria-label="Select everyone shown" className="align-middle" disabled={!all.can} checked={all.on} ref={(el) => { if (el) el.indeterminate = !all.on && all.some; }} onChange={all.toggle} /></th>
+            {columns.map(([h, w]) => <th key={h} style={{ width: w }} className={tableHeadClass}>{h}</th>)}
+          </tr></thead>
+          <tbody className={tableBodyClass}>
+            {list.map((p, i) => {
+              const [text, tone] = why(p);
+              return (
+                <tr key={p.source_id ?? i} className={canTick(p) ? `${tableRowClass} cursor-pointer` : tableRowClass} onClick={() => canTick(p) && toggle(p, i)}>
+                  <td className={tableCellClass}><input type="checkbox" checked={isOn(p, i)} disabled={!canTick(p)} aria-label={`Call ${p.name}`} onClick={(e) => e.stopPropagation()} onChange={() => toggle(p, i)} /></td>
+                  <td className={tableCellClass} title={p.name}><span lang={hindiLang(p.name)} className="block truncate text-sm font-medium text-slate-900">{p.name || 'No name'}</span>{p.company ? <span lang={hindiLang(p.company)} className="text-slate-500">{p.company}</span> : null}</td>
+                  {from === 'file' ? <td className={tableCellClass} title={about(p)}>{about(p) || '–'}</td> : <>
+                    <td className={tableCellClass} title={p.role ?? ''}>{p.role || '–'}</td>
+                    <td lang={hindiLang(p.city)} className={tableCellClass}>{p.city || '–'}</td>
+                    <td className={tableCellClass}>{statusWords(p.status) || '–'}</td>
+                  </>}
+                  <td className={tableCellClass} title={text}>{tone !== 'gray' ? <Pill tone={tone}>{text}</Pill>
+                    : p.phones.map((n, k) => <span key={n} className={`block truncate tabular-nums ${k ? 'text-slate-500' : ''}`}>{k ? `then ${n}` : n}</span>)}</td>
+                </tr>
+              );
+            })}
+            {!list.length ? <tr><td colSpan={columns.length + 1} className={tableEmptyClass}>{empty}</td></tr> : null}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 
   const parts = [['contact', people.filter((p) => p.source === 'contact' && chosen.has(p.source_id!)).length]] as const;
@@ -161,7 +186,7 @@ export default function PeopleStep({ slug, campaignId, onPick }: { slug: string;
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedToggle<From> aria-label="Who to call" value={from} onChange={(next) => { setFrom(next); setFilters({}); setSearch(''); }}
           options={[{ value: 'contact', label: 'Contacts' }, { value: 'file', label: 'Upload a list' }]} />
-        <p className="text-sm text-gray-600" aria-live="polite">{total ? <><b className="font-semibold text-gray-900">{total} selected</b>{words.length > 1 || fromFile ? `: ${words.join(', ')}` : ''}</> : 'Nobody selected yet'}</p>
+        <p className="text-sm text-slate-600" aria-live="polite">{total ? <><b className="font-semibold text-slate-900">{total} selected</b>{words.length > 1 || fromFile ? `: ${words.join(', ')}` : ''}</> : 'Nobody selected yet'}</p>
       </div>
       {from !== 'file' && here.length ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -170,7 +195,7 @@ export default function PeopleStep({ slug, campaignId, onPick }: { slug: string;
               <option value="">{all}</option>{options.map((o) => <option key={o}>{o}</option>)}
             </select>
           ))}
-          <input type="search" className={`${pickClass} w-48`} placeholder="Search a name" aria-label="Search a name" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input type="search" className={`${pickClass} w-full sm:w-48`} placeholder="Search a name" aria-label="Search a name" value={search} onChange={(e) => setSearch(e.target.value)} />
           {Object.values(filters).some(Boolean) || search ? <button type="button" className="px-1 text-sm text-[#0086d0]" onClick={() => { setFilters({}); setSearch(''); }}>Clear</button> : null}
         </div>
       ) : null}
@@ -179,9 +204,9 @@ export default function PeopleStep({ slug, campaignId, onPick }: { slug: string;
           <input ref={input} type="file" accept={FILE_TYPES} className="hidden" aria-label="List of people" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} />
           {!file ? (
             <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}
-              className={`flex flex-col items-center gap-3 border border-dashed px-4 py-12 text-center text-sm ${over ? 'border-[#009ef7] bg-sky-50' : 'border-gray-300 bg-white'}`}>
-              <p className="font-medium text-gray-900">{upload.isPending ? 'Reading the file…' : 'Drop an Excel or CSV file here'}</p>
-              <p className="text-gray-500">It needs a Name and a Phone column</p>
+              className={`flex flex-col items-center gap-3 rounded-xl border border-dashed px-4 py-12 text-center text-sm ${over ? 'border-[#009ef7] bg-sky-50' : 'border-slate-300 bg-white'}`}>
+              <p className="font-medium text-slate-900">{upload.isPending ? 'Reading the file…' : 'Drop an Excel or CSV file here'}</p>
+              <p className="text-slate-500">It needs a Name and a Phone column</p>
               <div className="flex flex-wrap items-center justify-center gap-4">
                 <button type="button" className="btn-secondary" disabled={upload.isPending} onClick={() => input.current?.click()}>Choose a file</button>
                 <button type="button" className="text-[#0086d0]" onClick={() => void downloadSample()}>Download a sample</button>
@@ -191,8 +216,8 @@ export default function PeopleStep({ slug, campaignId, onPick }: { slug: string;
           ) : (
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                <span className="min-w-0 max-w-full truncate font-medium text-gray-900" title={file.name}>{file.name}</span>
-                <span className="text-gray-500">{file.people.length} {file.people.length === 1 ? 'person' : 'people'}{problems ? `, ${problems} to check` : ''}</span>
+                <span className="min-w-0 max-w-full truncate font-medium text-slate-900" title={file.name}>{file.name}</span>
+                <span className="text-slate-500">{file.people.length} {file.people.length === 1 ? 'person' : 'people'}{problems ? `, ${problems} to check` : ''}</span>
                 <span className="flex gap-4 sm:ml-auto">
                   <button type="button" className="text-[#0086d0] disabled:opacity-50" disabled={upload.isPending} onClick={() => input.current?.click()}>{upload.isPending ? 'Reading…' : 'Change file'}</button>
                   <button type="button" className="text-red-600" onClick={() => { upload.reset(); change(() => setFile(null)); }}>Remove</button>
@@ -203,12 +228,13 @@ export default function PeopleStep({ slug, campaignId, onPick }: { slug: string;
           )}
         </>
       ) : null}
+      {from !== 'file' && error ? <LoadError error={error} onRetry={() => void refetch()} /> : null}
       {from !== 'file' ? (
         <Card>{table(shown, (p) => chosen.has(p.source_id!), (p) => {
           const next = new Set(chosen);
           if (!next.delete(p.source_id!)) next.add(p.source_id!);
           change(() => setTicked(next));
-        }, isLoading || saved.isLoading ? 'Loading…' : error ? errorText(error) : here.length ? 'Nobody matches.' : `No ${doctors ? 'doctors' : 'sponsors'} in this project yet.`,
+        }, isLoading || saved.isLoading ? 'Loading…' : error ? 'Contacts could not be loaded. Try again above.' : here.length ? 'Nobody matches.' : 'No contacts in this workspace yet.',
         { can: ready.length > 0, on: allTicked, some: ready.some((p) => chosen.has(p.source_id!)), toggle: selectShown })}</Card>
       ) : file ? (
         <Card>{table(file.people, (_, i) => file.ticked.has(i), (_, i) => {

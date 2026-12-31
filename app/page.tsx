@@ -14,5 +14,9 @@ export default function HomePage() {
     }
   }, [loading, user, router]);
 
-  return <div className="p-6 text-sm text-slate-500">Redirecting…</div>;
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-slate-50 p-6 text-sm text-slate-500" role="status">
+      Redirecting…
+    </div>
+  );
 }

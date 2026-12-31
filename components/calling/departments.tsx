@@ -29,7 +29,7 @@ const TONES: Record<string, string> = {
 export function DepartmentBadge({ department }: { department?: string | null }) {
   const name = (department ?? '').trim();
   if (!name) return null;
-  return <span className={`inline-block px-2 py-0.5 text-[11px] font-semibold ${TONES[name] ?? 'bg-gray-100 text-gray-700'}`}>{name}</span>;
+  return <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONES[name] ?? 'bg-slate-100 text-slate-700'}`}>{name}</span>;
 }
 
 export function DepartmentPills({ items, value, onChange, label }: {
@@ -44,8 +44,8 @@ export function DepartmentPills({ items, value, onChange, label }: {
         const on = d === value;
         return (
           <button key={d} type="button" aria-pressed={on} onClick={() => onChange(d)}
-            className={`border px-3 py-1 text-xs font-medium transition ${on ? 'border-[#009ef7] bg-[#009ef7] text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-[#009ef7] hover:text-[#0086d0]'}`}>
-            {d} <span className={on ? 'text-white/80' : 'text-gray-400'}>{count}</span>
+            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${on ? 'border-[#009ef7] bg-[#009ef7] text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-[#009ef7] hover:text-[#0086d0]'}`}>
+            {d} <span className={on ? 'text-white/80' : 'text-slate-500'}>{count}</span>
           </button>
         );
       })}

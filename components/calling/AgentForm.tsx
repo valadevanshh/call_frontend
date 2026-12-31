@@ -45,20 +45,23 @@ export const START_STYLE: AgentStyle = {
 /** What makes this agent different, in a few words for its card. */
 export function styleWords(style: AgentStyle): string {
   return [style.languages.map(languageName).join(', '), ...(Object.keys(CHOICES) as ChoiceKey[]).filter((k) => style[k] !== CHOICES[k][1][0]![0])
-    .map((k) => CHOICES[k][1].find(([v]) => v === style[k])?.[1])].filter(Boolean).join('. ');
+    .map((k) => {
+      const label = CHOICES[k][1].find(([v]) => v === style[k])?.[1];
+      return label ? `${CHOICES[k][0]}: ${label}` : '';
+    })].filter(Boolean).join(' · ');
 }
 
 /** The languages this agent speaks. She begins in one of them and then follows the person, without asking. */
 export function LanguageFields({ style, speaks, onChange, errorAt }: { style: AgentStyle; speaks: string[]; onChange: (patch: Partial<AgentStyle>) => void; errorAt: (field: string) => string | null }) {
   const tick = (id: string, on: boolean) => onChange(withLanguages(style, LANGUAGES.map(([v]) => v).filter((v) => (v === id ? on : style.languages.includes(v)))));
   return (
-    <fieldset className="border-t border-gray-100 pt-4">
-      <legend className="float-left mb-3 w-full text-sm font-semibold text-gray-900">Languages she speaks</legend>
+    <fieldset className="border-t border-slate-100 pt-4">
+      <legend className="float-left mb-3 w-full text-sm font-semibold text-slate-900">Languages she speaks</legend>
       <div className="clear-both grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-5">
         {LANGUAGES.map(([id, label]) => {
           const can = speaks.includes(id);
           return (
-            <label key={id} title={can ? undefined : 'This voice does not speak it'} className={`flex items-center gap-2 text-sm ${can ? 'cursor-pointer text-gray-900' : 'text-gray-400'}`}>
+            <label key={id} title={can ? undefined : 'This voice does not speak it'} className={`flex items-center gap-2 text-sm ${can ? 'cursor-pointer text-slate-900' : 'text-slate-400'}`}>
               <input type="checkbox" className="h-4 w-4 accent-[#009ef7]" disabled={!can} checked={can && style.languages.includes(id)} onChange={(e) => tick(id, e.target.checked)} />{label}
             </label>
           );
@@ -85,8 +88,8 @@ export default function StyleFields({ style, onChange, errorAt }: { style: Agent
   return (
     <>
       {GROUPS.map(([title, keys], i) => (
-        <fieldset key={title} className="border-t border-gray-100 pt-4">
-          <legend className="float-left mb-3 w-full text-sm font-semibold text-gray-900">{title}</legend>
+        <fieldset key={title} className="border-t border-slate-100 pt-4">
+          <legend className="float-left mb-3 w-full text-sm font-semibold text-slate-900">{title}</legend>
           <div className="clear-both grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {keys.map((k) => (
               <Field key={k} label={CHOICES[k][0]} error={errorAt(`style.${k}`)}>

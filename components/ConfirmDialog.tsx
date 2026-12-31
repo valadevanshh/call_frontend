@@ -3,6 +3,8 @@
 import React from 'react';
 import Modal from '@/components/Modal';
 
+const hindiLang = (text?: string | null) => (text && /[\u0900-\u097F]/.test(text) ? 'hi' : undefined);
+
 export default function ConfirmDialog({
   open,
   onClose,
@@ -22,18 +24,14 @@ export default function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={onClose} title={title} size="sm">
-      <p className="text-sm text-gray-700">{message}</p>
-      <div className="mt-5 flex justify-end gap-2">
+      <p lang={hindiLang(message)} className="text-sm leading-relaxed text-slate-700">{message}</p>
+      <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button type="button" className="btn-secondary" onClick={onClose}>
           Cancel
         </button>
         <button
           type="button"
-          className={
-            danger
-              ? 'inline-flex items-center justify-center rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700'
-              : 'btn-primary'
-          }
+          className={danger ? 'btn-danger' : 'btn-primary'}
           onClick={() => {
             onConfirm();
             onClose();

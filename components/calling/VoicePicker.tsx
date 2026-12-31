@@ -17,7 +17,9 @@ export const sameVoice = (a: VoiceChoice, b: VoiceChoice) => a.provider === b.pr
 /** For cards: the voice in a few words, also when its company no longer offers it. */
 export const voiceWords = (voices: OfferedVoice[], of: VoiceChoice) => {
   const v = voices.find((x) => sameVoice(x, of));
-  return v ? `${v.label}${v.language ? `, ${v.language}` : ''} (${v.modelLabel})` : `${of.voice} (${of.model})`;
+  if (v) return `${v.label}${v.language ? `, ${v.language}` : ''} (${v.modelLabel})`;
+  const voice = of.voice ? of.voice.charAt(0).toUpperCase() + of.voice.slice(1) : 'Unknown voice';
+  return `${voice} (${of.model})`;
 };
 
 /** Every voice brings its company and model, so nobody chooses those separately. The list comes from the companies, see call-service. */
@@ -35,9 +37,9 @@ export default function VoicePicker({ voices, value, onChange }: { voices: Offer
     .sort((a, b) => Number(sameVoice(b, top)) - Number(sameVoice(a, top)));
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1 text-sm font-medium text-gray-700">Voice</legend>
-      <div className="border border-gray-200">
-        <div className="grid gap-2 border-b border-gray-200 bg-gray-50 p-3 sm:grid-cols-3">
+      <legend className="mb-1 text-sm font-medium text-slate-700">Voice</legend>
+      <div className="overflow-hidden rounded-xl border border-slate-200">
+        <div className="grid gap-2 border-b border-slate-200 bg-slate-50 p-3 sm:grid-cols-3">
           <select aria-label="Accent of the voice" className={inputClass} value={language} onChange={(e) => setLanguage(e.target.value)}>
             <option value="">All accents</option>{languages.map((l) => <option key={l}>{l}</option>)}
           </select>
@@ -46,28 +48,28 @@ export default function VoicePicker({ voices, value, onChange }: { voices: Offer
           </select>
           <input aria-label="Search voices" placeholder="Search voices" className={inputClass} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <ul className="max-h-[232px] divide-y divide-gray-100 overflow-y-auto">
+        <ul className="max-h-[232px] divide-y divide-slate-100 overflow-y-auto">
           {shown.map((v) => {
             const mine = sameVoice(v, value);
             const id = `${v.provider}/${v.model}/${v.voice}`;
             return (
-              <li key={id} className={`flex items-center gap-3 px-3 py-2 text-sm ${mine ? 'bg-sky-50' : 'hover:bg-gray-50'}`}>
+              <li key={id} className={`flex items-center gap-3 px-3 py-2 text-sm ${mine ? 'bg-sky-50' : 'hover:bg-slate-50'}`}>
                 <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
                   <input type="radio" name="voice" className="h-4 w-4 shrink-0 accent-[#009ef7]" checked={mine} onChange={() => onChange({ provider: v.provider, model: v.model, voice: v.voice })} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-gray-900">{v.label}</span>
-                    <span className={`block truncate text-xs ${v.gone ? 'text-amber-700' : 'text-gray-500'}`}>{v.gone ? 'No longer offered by its company' : [v.language, v.about].filter(Boolean).join(', ')}</span>
+                    <span className="block truncate font-medium text-slate-900">{v.label}</span>
+                    <span className={`block truncate text-xs ${v.gone ? 'text-amber-700' : 'text-slate-500'}`}>{v.gone ? 'No longer offered by its company' : [v.language, v.about].filter(Boolean).join(', ')}</span>
                   </span>
-                  <span className="hidden shrink-0 text-xs text-gray-500 sm:block">{v.modelLabel}</span>
+                  <span className="hidden shrink-0 text-xs text-slate-500 sm:block">{v.modelLabel}</span>
                 </label>
                 <VoiceButton id={id} name={v.label} ready={Boolean(v.sample)} of={v} />
               </li>
             );
           })}
-          {!shown.length ? <li className="p-4 text-sm text-gray-500">No voice matches.</li> : null}
+          {!shown.length ? <li className="p-4 text-sm text-slate-500">No voice matches.</li> : null}
         </ul>
-        <p className="border-t border-gray-200 px-3 py-2 text-xs text-gray-500" aria-live="polite">
-          {shown.length} {shown.length === 1 ? 'voice' : 'voices'}{chosen ? <>. Chosen: <span className="font-medium text-gray-900">{voiceWords(voices, value)}</span></> : null}
+        <p className="border-t border-slate-200 px-3 py-2 text-xs text-slate-500" aria-live="polite">
+          {shown.length} {shown.length === 1 ? 'voice' : 'voices'}{chosen ? <>. Chosen: <span className="font-medium text-slate-900">{voiceWords(voices, value)}</span></> : null}
         </p>
       </div>
     </fieldset>
